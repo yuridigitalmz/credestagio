@@ -1,0 +1,14 @@
+# Segredos e dados reais - nunca no GitHub
+config.php
+backups/*
+!backups/.htaccess
+!backups/.gitkeep
+uploads/*
+!uploads/.htaccess
+uploads/assinaturas/*
+!uploads/assinaturas/.gitkeep
+*.sql.bak
+*.rar
+*.zip
+.DS_Store
+Thumbs.db
