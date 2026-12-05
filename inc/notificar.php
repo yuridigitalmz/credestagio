@@ -17,7 +17,7 @@ function notificar(int $estudanteId, string $mensagem, ?string $email = null): v
 
 /** Avisa por e-mail a secretaria e o chefe do departamento de que há um pedido novo */
 function avisar_novo_pedido(array $u, string $local): void {
-    foreach (consulta('SELECT email FROM administradores WHERE email IS NOT NULL AND email <> "" AND (departamento_id IS NULL OR departamento_id = ?)', [$u['dep_id']]) as $a) {
+    foreach (consulta('SELECT email FROM administradores WHERE email IS NOT NULL AND email <> \'\' AND (departamento_id IS NULL OR departamento_id = ?)', [$u['dep_id']]) as $a) {
         enviar_email($a['email'], 'Novo pedido de credencial — ' . APP_NOME,
             "{$u['nome']} ({$u['numero']}, {$u['curso']}) pediu uma credencial de estágio para «{$local}».\n\nEntre em " . site_url('/admin/pedidos.php?estado=Pendente') . ' para decidir.');
     }

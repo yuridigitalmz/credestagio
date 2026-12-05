@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_exigir();
     $acao = $_POST['acao'] ?? ''; $id = (int) ($_POST['id'] ?? 0); $motivo = trim(mb_substr($_POST['motivo'] ?? '', 0, 250));
     if ($acao === 'revogar') {
-        $rev = consulta('SELECT p.*, e.email, e.nome FROM pedidos p JOIN estudantes e ON e.id = p.estudante_id JOIN cursos c ON c.id = e.curso_id WHERE p.id = ? AND p.estado = "Aprovado"' . ($dep ? ' AND c.departamento_id = ?' : ''), array_merge([$id], $par))[0] ?? null;
+        $rev = consulta('SELECT p.*, e.email, e.nome FROM pedidos p JOIN estudantes e ON e.id = p.estudante_id JOIN cursos c ON c.id = e.curso_id WHERE p.id = ? AND p.estado = \'Aprovado\'' . ($dep ? ' AND c.departamento_id = ?' : ''), array_merge([$id], $par))[0] ?? null;
         if (!$rev) flash('Credencial não encontrada ou fora do seu departamento.', 'info');
         elseif ($motivo === '') flash('Indique o motivo da revogação.', 'erro');
         else {
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $ped = in_array($acao, ['aprovar', 'rejeitar'], true)
         ? (consulta('SELECT p.*, e.email, e.nome, d.assinatura FROM pedidos p JOIN estudantes e ON e.id = p.estudante_id JOIN cursos c ON c.id = e.curso_id JOIN departamentos d ON d.id = c.departamento_id
-            WHERE p.id = ? AND p.estado = "Pendente"' . ($dep ? ' AND c.departamento_id = ?' : ''), array_merge([$id], $par))[0] ?? null) : null;
+            WHERE p.id = ? AND p.estado = \'Pendente\'' . ($dep ? ' AND c.departamento_id = ?' : ''), array_merge([$id], $par))[0] ?? null) : null;
     if (!$ped) flash('Pedido não encontrado, já decidido ou fora do seu departamento.', 'info');
     elseif ($acao === 'rejeitar' && $motivo === '') flash('Indique o motivo da rejeição.', 'erro');
     else {
@@ -51,7 +51,7 @@ if ($af) { $onde[] = 'YEAR(p.criado_em) = ?'; $ps[] = $af; }
 if ($q !== '') { $onde[] = '(e.nome LIKE ? OR e.numero LIKE ?)'; $ps[] = "%$q%"; $ps[] = "%$q%"; }
 $de = ' FROM pedidos p JOIN estudantes e ON e.id = p.estudante_id JOIN cursos c ON c.id = e.curso_id' . ($onde ? ' WHERE ' . implode(' AND ', $onde) : '');
 $total = (int) consulta('SELECT COUNT(*) n' . $de, $ps)[0]['n'];
-$pedidos = consulta('SELECT p.*, e.nome, e.numero, e.ano, c.nome AS curso, (SELECT COUNT(*) FROM verificacoes v WHERE v.pedido_id = p.id) AS consultas' . $de . ' ORDER BY (p.estado = "Pendente") DESC, p.criado_em DESC LIMIT ' . $por . ' OFFSET ' . (($pag - 1) * $por), $ps);
+$pedidos = consulta('SELECT p.*, e.nome, e.numero, e.ano, c.nome AS curso, (SELECT COUNT(*) FROM verificacoes v WHERE v.pedido_id = p.id) AS consultas' . $de . ' ORDER BY (p.estado = \'Pendente\') DESC, p.criado_em DESC LIMIT ' . $por . ' OFFSET ' . (($pag - 1) * $por), $ps);
 
 topo('Pedidos', $u, nav_admin($u), 'r');
 ?>

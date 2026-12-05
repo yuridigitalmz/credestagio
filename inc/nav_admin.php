@@ -1,7 +1,7 @@
 <?php
 function nav_admin(array $u): array {
     $dep = $u['departamento_id'] ? (int) $u['departamento_id'] : null;
-    $pend = (int) consulta('SELECT COUNT(*) n FROM pedidos p JOIN estudantes e ON e.id = p.estudante_id JOIN cursos c ON c.id = e.curso_id WHERE p.estado = "Pendente"' . ($dep ? ' AND c.departamento_id = ?' : ''), $dep ? [$dep] : [])[0]['n'];
+    $pend = (int) consulta('SELECT COUNT(*) n FROM pedidos p JOIN estudantes e ON e.id = p.estudante_id JOIN cursos c ON c.id = e.curso_id WHERE p.estado = \'Pendente\'' . ($dep ? ' AND c.departamento_id = ?' : ''), $dep ? [$dep] : [])[0]['n'];
     $n = ['p' => ['/admin/painel.php', 'Estatísticas'], 'r' => ['/admin/pedidos.php', 'Pedidos' . ($pend ? " ($pend)" : '')]];
     if (!$u['departamento_id']) {
         $n['e'] = ['/admin/estudantes.php', 'Estudantes'];
