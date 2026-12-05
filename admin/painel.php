@@ -16,7 +16,7 @@ $cont = array_column(consulta("SELECT p.estado, COUNT(*) n $base WHERE 1=1$andA 
 $ap = (int) ($cont['Aprovado'] ?? 0); $rj = (int) ($cont['Rejeitado'] ?? 0); $pe = (int) ($cont['Pendente'] ?? 0); $rv = (int) ($cont['Revogado'] ?? 0);
 $taxa = ($ap + $rj) ? round($ap / ($ap + $rj) * 100) : 0;
 
-$porCurso = consulta('SELECT c.nome, COUNT(p.id) tot, COALESCE(SUM(p.estado=\'Aprovado\'),0) ap, COALESCE(SUM(p.estado=\'Rejeitado\'),0) rj, COALESCE(SUM(\'Pendente\'),0) pe
+$porCurso = consulta('SELECT c.nome, COUNT(p.id) tot, COALESCE(SUM(p.estado=\'Aprovado\'),0) ap, COALESCE(SUM(p.estado=\'Rejeitado\'),0) rj, COALESCE(SUM(p.estado=\'Pendente\'),0) pe
     FROM cursos c LEFT JOIN estudantes e ON e.curso_id = c.id LEFT JOIN pedidos p ON p.estudante_id = e.id AND YEAR(p.criado_em) = ?'
     . ($dep ? ' WHERE c.departamento_id = ?' : '') . ' GROUP BY c.id ORDER BY c.nome', array_merge([$ano], $par));
 
@@ -30,11 +30,11 @@ for ($i = 5; $i >= 0; $i--) {
 }
 $maxMes = max(1, ...array_column($meses, 1));
 $locais = consulta("SELECT p.local_estagio l, COUNT(*) n $base WHERE p.estado = 'Aprovado'$andA GROUP BY p.local_estagio ORDER BY n DESC LIMIT 5", $parA);
-$deps = $dep ? [] : consulta('SELECT d.nome, COUNT(p.id) tot, COALESCE(SUM(p.estado="Aprovado"),0) ap FROM departamentos d
+$deps = $dep ? [] : consulta('SELECT d.nome, COUNT(p.id) tot, COALESCE(SUM(p.estado=\'Aprovado\'),0) ap FROM departamentos d
     LEFT JOIN cursos c ON c.departamento_id = d.id LEFT JOIN estudantes e ON e.curso_id = c.id LEFT JOIN pedidos p ON p.estudante_id = e.id AND YEAR(p.criado_em) = ? GROUP BY d.id ORDER BY d.nome', [$ano]);
 $semAss = consulta('SELECT nome FROM departamentos WHERE assinatura IS NULL' . ($dep ? ' AND id = ?' : ''), $par);
-$semTel = consulta('SELECT nome FROM departamentos WHERE (chefe_telefone IS NULL OR chefe_telefone = "")' . ($dep ? ' AND id = ?' : ''), $par);
-$cursosSemTel = consulta('SELECT nome FROM cursos WHERE (chefe_telefone IS NULL OR chefe_telefone = "")' . ($dep ? ' AND departamento_id = ?' : ''), $par);
+$semTel = consulta('SELECT nome FROM departamentos WHERE (chefe_telefone IS NULL OR chefe_telefone = \'\')' . ($dep ? ' AND id = ?' : ''), $par);
+$cursosSemTel = consulta('SELECT nome FROM cursos WHERE (chefe_telefone IS NULL OR chefe_telefone = \'\')' . ($dep ? ' AND departamento_id = ?' : ''), $par);
 
 topo('Estatísticas', $u, nav_admin($u), 'p');
 ?>
