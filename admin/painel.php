@@ -16,7 +16,7 @@ $cont = array_column(consulta("SELECT p.estado, COUNT(*) n $base WHERE 1=1$andA 
 $ap = (int) ($cont['Aprovado'] ?? 0); $rj = (int) ($cont['Rejeitado'] ?? 0); $pe = (int) ($cont['Pendente'] ?? 0); $rv = (int) ($cont['Revogado'] ?? 0);
 $taxa = ($ap + $rj) ? round($ap / ($ap + $rj) * 100) : 0;
 
-$porCurso = consulta('SELECT c.nome, COUNT(p.id) tot, COALESCE(SUM(p.estado=\'Aprovado\'),0) ap, COALESCE(SUM(p.estado=\'Rejeitado\'),0) rj, COALESCE(SUM(p.estado="Pendente"),0) pe
+$porCurso = consulta('SELECT c.nome, COUNT(p.id) tot, COALESCE(SUM(p.estado=\'Aprovado\'),0) ap, COALESCE(SUM(p.estado=\'Rejeitado\'),0) rj, COALESCE(SUM(\'Pendente\'),0) pe
     FROM cursos c LEFT JOIN estudantes e ON e.curso_id = c.id LEFT JOIN pedidos p ON p.estudante_id = e.id AND YEAR(p.criado_em) = ?'
     . ($dep ? ' WHERE c.departamento_id = ?' : '') . ' GROUP BY c.id ORDER BY c.nome', array_merge([$ano], $par));
 
