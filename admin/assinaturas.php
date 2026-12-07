@@ -6,16 +6,17 @@ $u = exigir('admin'); $pdo = db(); $dep = escopo($u);
 $pasta = __DIR__ . '/../uploads/assinaturas/';
 const IMAGENS = ['assinatura' => ['ass', 'assinatura'], 'carimbo' => ['car', 'carimbo']];
 
-/** Valida e guarda uma imagem PNG/JPG. Devolve [nomeNovo|null, erro|null]; null sem erro = nada enviado */
-function guardar_imagem(array $f, int $id, string $pref, string $pasta): array {
+/** Valida uma imagem PNG/JPG. Devolve [[mime, dados]|null, erro|null]; null sem erro = nada enviado */
+function guardar_imagem(array $f): array {
     if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return [null, null];
     if ($f['error'] !== UPLOAD_ERR_OK) return [null, 'Falha no envio da imagem.'];
     if ($f['size'] > 1048576) return [null, 'Cada imagem pode ter no máximo 1 MB.'];
-    $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg'][(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'])] ?? null;
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg'][$mime] ?? null;
     if (!$ext || !@getimagesize($f['tmp_name'])) return [null, 'Envie uma imagem PNG ou JPG válida.'];
     if (!is_dir($pasta)) @mkdir($pasta, 0775, true);
-    $nome = $pref . '_' . $id . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
-    return move_uploaded_file($f['tmp_name'], $pasta . $nome) ? [$nome, null] : [null, 'Não foi possível guardar a imagem (verifique as permissões de uploads/).'];
+    $dados = file_get_contents($f['tmp_name']);
+    return $dados === false ? [null, 'Não foi possível ler a imagem.'] : [[$mime, $dados], null];
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -43,14 +44,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif (preg_match('/^remover_(assinatura|carimbo)$/', $acao, $m)) {
         $col = $m[1];
-        if ($d[$col]) @unlink($pasta . basename($d[$col]));
+        imagens_remover($pdo, $id, $col);
+        if ($d[$col] && $d[$col] !== 'db') @unlink($pasta . basename($d[$col]));
         $pdo->prepare("UPDATE departamentos SET $col = NULL WHERE id = ?")->execute([$id]);
         registar(ucfirst($col) . ' removido', $d['nome']);
         flash(ucfirst($col) . ' removido.');
     } else {
         $novos = []; $erro = null;
         foreach (IMAGENS as $col => [$pref]) {
-            [$n, $e] = guardar_imagem($_FILES[$col] ?? [], $id, $pref, $pasta);
+            [$n, $e] = guardar_imagem($_FILES[$col] ?? []);
             if ($e) { $erro = $e; break; }
             if ($n) $novos[$col] = $n;
         }
@@ -58,13 +60,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!telefone_valido($tel)) $erro ??= 'Telefone inválido (use algarismos, espaços, + e -).';
         if ($mail !== '' && !filter_var($mail, FILTER_VALIDATE_EMAIL)) $erro ??= 'E-mail inválido.';
         if ($erro) {
-            foreach ($novos as $n) @unlink($pasta . $n);
             flash($erro, 'erro');
         } else {
             $pdo->prepare('UPDATE departamentos SET chefe_nome = ?, chefe_telefone = ?, chefe_email = ? WHERE id = ?')->execute([mb_substr(trim($_POST['chefe_nome'] ?? ''), 0, 120) ?: null, $tel ?: null, $mail ?: null, $id]);
             foreach ($novos as $col => $n) {
-                $pdo->prepare("UPDATE departamentos SET $col = ? WHERE id = ?")->execute([$n, $id]);
-                if ($d[$col]) @unlink($pasta . basename($d[$col]));
+                imagens_guardar($pdo, $id, $col, $n[0], $n[1]);
+                $pdo->prepare("UPDATE departamentos SET $col = 'db' WHERE id = ?")->execute([$id]);
+                if ($d[$col] && $d[$col] !== 'db') @unlink($pasta . basename($d[$col]));
             }
             registar('Assinatura/carimbo/chefe actualizados', $d['nome']);
             flash('Dados guardados. Use as pré-visualizações para ver o resultado na credencial e na página de verificação.');

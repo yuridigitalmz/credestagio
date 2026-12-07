@@ -92,11 +92,13 @@ function restaurar_sql(PDO $pdo, array $stmts): void {
 function restaurar_uploads(string $zipTmp): array {
     $z = new ZipArchive();
     if ($z->open($zipTmp) !== true) return [0, 0];
-    $dir = __DIR__ . '/../uploads/assinaturas/'; $ok = 0; $ign = 0;
+    $pdo = db(); $ok = 0; $ign = 0;
     for ($i = 0; $i < $z->numFiles; $i++) {
         $nome = $z->getNameIndex($i); $dados = $z->getFromIndex($i);
-        if (preg_match('/^(ass|car)_\d+_[a-f0-9]{16}\.(png|jpg)$/', $nome) && $dados !== false && strlen($dados) <= 1048576 && @getimagesizefromstring($dados)) {
-            file_put_contents($dir . $nome, $dados); $ok++;
+        if (preg_match('/^(ass|car)_(\d+)_[a-f0-9]{16}\.(png|jpg)$/', $nome, $m) && $dados !== false && strlen($dados) <= 1048576 && @getimagesizefromstring($dados)) {
+            imagens_guardar($pdo, (int) $m[2], $m[1] === 'car' ? 'carimbo' : 'assinatura', $m[3] === 'png' ? 'image/png' : 'image/jpeg', $dados);
+            $pdo->prepare('UPDATE departamentos SET ' . ($m[1] === 'car' ? 'carimbo' : 'assinatura') . " = 'db' WHERE id = ?")->execute([(int) $m[2]]);
+            $ok++;
         } elseif (substr($nome, -1) !== '/') $ign++;
     }
     $z->close();
@@ -104,9 +106,12 @@ function restaurar_uploads(string $zipTmp): array {
 }
 
 function exportar_uploads(): never {
-    $dir = __DIR__ . '/../uploads/assinaturas/';
+    $pdo = db(); imagens_tabela($pdo);
     $tmp = tempnam(sys_get_temp_dir(), 'ce'); $z = new ZipArchive(); $z->open($tmp, ZipArchive::OVERWRITE);
-    foreach (glob($dir . '*.{png,jpg}', GLOB_BRACE) ?: [] as $f) $z->addFile($f, basename($f));
+    foreach ($pdo->query('SELECT departamento_id, tipo, mime, dados FROM imagens') as $r) {
+        $pref = $r['tipo'] === 'carimbo' ? 'car' : 'ass';
+        $z->addFromString($pref . '_' . (int) $r['departamento_id'] . '_' . substr(md5($r['departamento_id'] . $r['tipo']), 0, 16) . ($r['mime'] === 'image/png' ? '.png' : '.jpg'), $r['dados']);
+    }
     if (!$z->count()) $z->addFromString('LEIAME.txt', 'Sem assinaturas nem carimbos carregados.');
     $z->close();
     header('Content-Type: application/zip');

@@ -15,6 +15,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/imagens.php';
 
 function db(): PDO {
     static $pdo = null;
