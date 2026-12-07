@@ -13,6 +13,7 @@ function guardar_imagem(array $f, int $id, string $pref, string $pasta): array {
     if ($f['size'] > 1048576) return [null, 'Cada imagem pode ter no máximo 1 MB.'];
     $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg'][(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'])] ?? null;
     if (!$ext || !@getimagesize($f['tmp_name'])) return [null, 'Envie uma imagem PNG ou JPG válida.'];
+    if (!is_dir($pasta)) @mkdir($pasta, 0775, true);
     $nome = $pref . '_' . $id . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
     return move_uploaded_file($f['tmp_name'], $pasta . $nome) ? [$nome, null] : [null, 'Não foi possível guardar a imagem (verifique as permissões de uploads/).'];
 }
