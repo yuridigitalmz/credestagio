@@ -10,13 +10,7 @@
 Depois registe as disciplinas e notas (ou ponha `EXIGIR_DISCIPLINAS = false` em `config.php`).
 
 ## Contas de demonstração
-- Secretaria: `admin` / `admin2026`
-- Chefes de departamento: `chefe.mat` e `chefe.fis` / `chefe2026`
-- Estudantes (senha `estagio123`):
-  - Podem pedir: 04.0021.2023 (Ana), 04.0034.2023 (Carlos), 05.0028.2022 (Rosinda)
-  - Não podem: 04.0057.2024 (2.º ano), 05.0012.2023 (propinas em dívida), 06.0009.2025 (1.º ano), 06.0015.2023 (reprovou a Óptica)
-
-**Mude estas senhas antes de usar a sério.** Contas criadas ou repostas pela secretaria obrigam a trocar a senha no primeiro acesso.
+O ficheiro `sql/database.sql` cria contas de exemplo (secretaria, chefes de departamento e estudantes de teste). As senhas de exemplo não são publicadas aqui: **mude-as ou apague as contas antes de usar a sério.** Contas criadas ou repostas pela secretaria obrigam a trocar a senha no primeiro acesso.
 
 ## Assinatura e carimbo
 Assinaturas → cada chefe (ou a secretaria) carrega a assinatura e o carimbo do departamento (PNG transparente é o ideal) e usa
