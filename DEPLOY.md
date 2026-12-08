@@ -15,7 +15,7 @@
 5. FTP (FileZilla; dados em "FTP Details"): envie TODO o conteúdo do projeto para a pasta `htdocs`
    (sem a pasta .git). Mantenha os `.htaccess`.
 6. Ative o SSL grátis no painel (HTTPS).
-7. Entre, mude as senhas de demonstração (admin/admin2026, estudantes/estagio123) e teste:
+7. Entre, mude as senhas de demonstração (contas de exemplo criadas por sql/database.sql: admin, chefe.mat, chefe.fis e os estudantes de teste) e teste:
    login, pedido, aprovação, credencial e leitura do QR (verificar.php).
 8. Faça uma cópia de segurança pelo sistema (Registo) e guarde-a no seu computador.
 
