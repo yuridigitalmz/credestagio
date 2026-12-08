@@ -10,7 +10,22 @@
 Depois registe as disciplinas e notas (ou ponha `EXIGIR_DISCIPLINAS = false` em `config.php`).
 
 ## Contas de demonstração
-O ficheiro `sql/database.sql` cria contas de exemplo (secretaria, chefes de departamento e estudantes de teste). As senhas de exemplo não são publicadas aqui: **mude-as ou apague as contas antes de usar a sério.** Contas criadas ou repostas pela secretaria obrigam a trocar a senha no primeiro acesso.
+Todas as contas de estudante usam a senha (`estagio123`).
+As contas dos chefe de departamnto a senha (`chefe2026`)
+A conta de administrador usa a senha (`admin2026`).
+
+| Nº de Estudante | Nome                        | Curso                                   |
+|-----------------|-----------------------------|------------------------------------------|
+| 04.0021.2023    | Ana Paula Mondlane          | Estatística e Gestão de Informação (4º)  |
+| 04.0034.2023    | Carlos Eduardo Nhaca        | Estatística e Gestão de Informação (4º)  |
+| 04.0057.2023    | Beatriz Fernandes Sitoe     | Estatística e Gestão de Informação (3º)  |
+| 05.0012.2023    | Domingos Artur Feniasse     | Matemática (2º)                          |
+| 05.0028.2023    | Rosinda Manuel Bila         | Matemática (3º)                          |
+| 06.0009.2023    | Anselmo Paulo Machava       | Física (1º)                              |
+| 06.0015.2023    | Suzana Amélia Macuácua      | Física (2º)                              |
+| **chefe.mat*    | Chefe de depar. Matematica  | — (painel de departamento )              |
+| **chefe.fis*    | Chefe de depar. Fisica      | — (painel de departamento )              |
+| **admin**       | Administrador do Sistema    | — (painel de administração)              |
 
 ## Assinatura e carimbo
 Assinaturas → cada chefe (ou a secretaria) carrega a assinatura e o carimbo do departamento (PNG transparente é o ideal) e usa
